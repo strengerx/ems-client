@@ -5,6 +5,8 @@ import type { IDeviceClientResponse as Device } from "../../types/device";
 import { Pager, Refresh, Status, Title } from "../../components/Operations";
 import useAuthStore from "../../store/authStore";
 import { useLiveDeviceStore } from "../../store/useLiveDeviceStore";
+import MonitoringStatus from "./MonitoringStatus";
+import { useMonitoringStatus } from "./useMonitoringStatus";
 import CredentialActions from "./CredentialActions";
 import Assignment from "./Assignment";
 
@@ -57,6 +59,7 @@ export default function DevicesPage() {
         page,
         limit: 15,
     });
+    const monitoring=useMonitoringStatus(report.data?.data.map(d=>d._id)??[]);
     const merge = useLiveDeviceStore((s) => s.mergeSnapshot);
     const live = useLiveDeviceStore((s) => s.devices);
     useEffect(() => {
@@ -138,7 +141,7 @@ export default function DevicesPage() {
                             <table className="grid-table">
                                 <thead>
                                     <tr>
-                                        {["Device", "Presence", "Employee", "CPU / memory", "Sync queue"].map(
+                                        {["Device", "Presence", "Employee", "Live activity", "CPU / memory", "Sync queue"].map(
                                             (h) => (
                                                 <th key={h}>{h}</th>
                                             ),
@@ -193,6 +196,7 @@ export default function DevicesPage() {
                                                     )}
                                                     {admin && <CredentialActions device={d} />}
                                                 </td>
+                                                <td><MonitoringStatus snapshot={monitoring.get(d._id)}/></td>
                                                 <td className="whitespace-nowrap">
                                                     {percent(d.observedMetrics?.cpu)} /{" "}
                                                     {percent(d.observedMetrics?.memory)}

@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { CalendarDays, ChartColumn, ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
+import { Shield, CalendarDays, ChartColumn, ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -36,9 +36,10 @@ const DashboardLayout = () => {
         setSidebarOpen(false);
     };
 
-    if (employee && location.pathname !== "/attendance") return <Navigate to="/attendance" replace />;
+    if (employee && !["/attendance","/monitoring"].includes(location.pathname)) return <Navigate to="/attendance" replace />;
 
     const navItems = [
+        { name: "Activity privacy", path: "/monitoring", icon: Shield },
         { name: "Attendance", path: "/attendance", icon: CalendarDays },
         {
             name: "Dashboard",
@@ -67,7 +68,7 @@ const DashboardLayout = () => {
         },
         { name: "Reports", path: "/reports", icon: ChartColumn },
         { name: "Security history", path: "/audit", icon: ShieldCheck },
-    ].filter(item => employee ? item.path === "/attendance" : admin || (!["/audit", "/employees", "/enrollment-tokens"].includes(item.path) && (item.path !== "/reports" || role === "manager")));
+    ].filter(item => employee ? ["/monitoring","/attendance"].includes(item.path) : admin || (!["/audit", "/employees", "/enrollment-tokens"].includes(item.path) && (item.path !== "/reports" || role === "manager")));
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">

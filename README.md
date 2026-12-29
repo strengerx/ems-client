@@ -136,3 +136,7 @@ heartbeat connectivity, not attendance. See the [operating guide](<../EMS-A V2/d
 Reinstall locked dependencies before building. Bricolage Grotesque headings
 and Onest interface text use locally bundled Fontsource variable fonts;
 no external font service is required.
+
+## Activity privacy (23.1)
+
+Admins publish exact executable names, exclusions, days, hours, UTC expiry and optional live sharing under Activity privacy. Assigned employees review and join there and separately in the interactive agent terminal. Every policy replacement requires fresh consent. Devices shows collection, authorization and delivery independently. Live names use a restricted status request every five seconds, not the general Socket.IO feed. Attendance remains independent.
