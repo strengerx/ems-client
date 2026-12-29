@@ -1,86 +1,55 @@
-import { createBrowserRouter } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import Login from "../pages/auth/LoginPage";
-import EmployeesPage from "../pages/employee/EmployeesPage";
-import DashboardLayout from "../components/layouts/DashboardLayout";
-import DashboardPage from "../pages/dashboard/DashboardPage";
-import NotFound from "../pages/notfound/NotFound";
-import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
-import DevicesPage from "../pages/device/DevicesPage";
-import ActivitiesPage from "../pages/activity/ActivitiesPage";
-import EnrollmentTokensPage from "../pages/enrollment/CreateTokenPage";
-import CreateEmployee from "../pages/employee/CreateEmployee";
+import ProtectedRoute from "./ProtectedRoute";
+import useAuthStore from "../store/authStore";
+import NotFound from "../pages/notfound/NotFound";
+
+const Layout = lazy(() => import("../components/layouts/DashboardLayout"));
+const Dashboard = lazy(() => import("../pages/dashboard/DashboardPage"));
+const Devices = lazy(() => import("../pages/device/DevicesPage"));
+const History = lazy(() => import("../pages/activity/ActivitiesPage"));
+const Enrollment = lazy(() => import("../pages/enrollment/CreateTokenPage"));
+const Employees = lazy(() => import("../pages/employee/EmployeesPage"));
+const Create = lazy(() => import("../pages/employee/CreateEmployee"));
+
+function AdminOnly() {
+    return useAuthStore((s) => s.user?.role) === "admin" ? <Outlet /> : <Navigate to="/" replace />;
+}
 
 const router = createBrowserRouter([
-    {
-        element: <GuestRoute />,
-        children: [
-            {
-                path: "/wait-a-minute-who-are-you",
-                element: <Login />
-            },
-        ]
-    },
+    { element: <GuestRoute />, children: [{ path: "/wait-a-minute-who-are-you", element: <Login /> }] },
     {
         element: <ProtectedRoute />,
         children: [
             {
                 path: "/",
-                element: <DashboardLayout />,
+                element: (
+                    <Suspense fallback={<p className="p-6">Loading workspace…</p>}>
+                        <Layout />
+                    </Suspense>
+                ),
                 children: [
+                    { index: true, element: <Dashboard /> },
+                    { path: "devices", element: <Devices /> },
+                    { path: "live", element: <Navigate to="/devices?status=online" replace /> },
+                    { path: "activities", element: <History /> },
                     {
-                        index: true,
-                        element: <DashboardPage />,
-                    },
-                    {
-                        path: "employees",
+                        element: <AdminOnly />,
                         children: [
-                            {
-                                index: true,
-                                element: <EmployeesPage />,
-                            },
-                            {
-                                path: "new",
-                                element: <CreateEmployee />
-                            }
-                        ]
+                            { path: "employees", element: <Employees /> },
+                            { path: "employees/new", element: <Create /> },
+                            { path: "enrollment-tokens", element: <Enrollment /> },
+                        ],
                     },
-                    {
-                        path: "devices",
-                        element: <DevicesPage />,
-                    },
-                    {
-                        path: "live",
-                        element: <h1>live activity</h1>,
-                    },
-                    {
-                        path: "activities",
-                        element: <ActivitiesPage />,
-                    },
-                    {
-                        path: "enrollment-tokens",
-                        element: <EnrollmentTokensPage />,
-                    },
-                    {
-                        path: "alerts",
-                        element: <h1>alerts</h1>,
-                    },
-                    {
-                        path: "reports",
-                        element: <h1>reports</h1>,
-                    },
-                    {
-                        path: "settings",
-                        element: <h1>settings</h1>,
-                    },
-                ]
+                ],
             },
-        ]
+        ],
     },
-    {
-        path: "*",
-        element: <NotFound />
-    }
+    { path: "*", element: <NotFound /> },
 ]);
 
-export default router;
+export default function AppRoutes() {
+    return <RouterProvider router={router} />;
+}

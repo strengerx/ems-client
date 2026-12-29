@@ -16,18 +16,16 @@ import {
 } from "lucide-react";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
 import type { IEmployeeInfo } from "../../services/employee.service";
-import useAuthStore from "../../store/authStore";
 
 const initialFormState: IEmployeeInfo = {
     name: "",
     email: "",
     password: "",
-    role: "",
+    role: "employee",
 };
 
 const CreateEmployee = () => {
     const [showPassword, setShowPassword] = useState(false);
-    const accessToken = useAuthStore((state) => state.accessToken);
     const [formData, setFormData] = useState<IEmployeeInfo>(initialFormState);
 
     const [message, setMessage] = useState<{
@@ -57,12 +55,12 @@ const CreateEmployee = () => {
         setMessage(null);
 
         mutate(
-            { employeeInfo: formData, accesstoken: accessToken },
+            formData,
             {
                 onSuccess: () => {
                     setMessage({
                         type: "success",
-                        text: "Employee identity provisioned successfully into core directory.",
+                        text: "Employee created.",
                     });
                     setFormData(initialFormState);
                 },
@@ -253,11 +251,10 @@ const CreateEmployee = () => {
                                             backgroundSize: '14px'
                                         }}
                                     >
-                                        <option value="" disabled>Select corporate tier scope...</option>
+                                        <option value="" disabled>Select a role…</option>
                                         <option value="employee">Standard Employee</option>
                                         <option value="admin">System Administrator</option>
                                         <option value="manager">Project Manager</option>
-                                        <option value="hr">Human Resources</option>
                                     </select>
                                 </div>
                             </div>

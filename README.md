@@ -8,10 +8,22 @@ For local development, copy [.env.example](.env.example) to a new .env file if
 none exists. VITE_API_URL includes /api; VITE_SOCKETIO_URI uses the server origin.
 Both are public browser settings, never credentials. Start with
 `npm run dev -- --host 127.0.0.1` and allow the browser origin on the API.
-Admin and manager sessions receive heartbeat:update snapshots by server ID.
-Devices without a reported hostname display the local device ID. Activity lists
-refresh every 30 seconds while observed; they are not foreground telemetry.
-Overview numbers are placeholders; do not use them for fleet decisions.
+## Operations
+
+The dashboard uses the normal EMS API. Allow the exact browser origin in
+both CORS_ORIGINS and WSIO_CLIENT_ORIGINS. Admins can issue enrollment
+tokens and assign or unassign devices. Managers have read-only device and
+activity views. The API remains the authority for all permissions.
+
+Fleet totals and lists refresh every 30 seconds while the tab is active.
+Live indicates Socket.IO connectivity, not that every agent is online.
+Queue counts and resource readings come from the latest heartbeat; missing
+values are not zero. Historical activity filters use local calendar dates.
+The directory and history use server pagination.
+
+Run npm run test:dashboard from the adjacent agent checkout to exercise
+the production build against a disposable local API, MongoDB and Edge.
+The dashboard lockfile includes playwright-core; no browser is downloaded.
 
 ## Original scaffold notes
 

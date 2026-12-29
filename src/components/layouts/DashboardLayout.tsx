@@ -1,23 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import {
-    LayoutDashboard,
-    Users,
-    Activity,
-    ShieldAlert,
-    Settings,
-    Laptop,
-    BarChart3,
-    KeyRound,
-    History
-} from "lucide-react";
+import { LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { connectSocket, disconnectSocket } from "../../services/socket.service";
 import useAuthStore from "../../store/authStore";
 import { useHeartbeatSync } from "../../hooks/useHeartbeatSync";
-import { useDeviceOfflineWatch } from "../../hooks/useDeviceOfflineWatch";
 
 const DashboardLayout = () => {
 
@@ -32,7 +21,7 @@ const DashboardLayout = () => {
     }, [accessToken]);
 
     useHeartbeatSync();
-    useDeviceOfflineWatch();
+    const admin = useAuthStore(state => state.user?.role === "admin");
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const location = useLocation();
@@ -62,11 +51,6 @@ const DashboardLayout = () => {
             icon: Laptop,
         },
         {
-            name: "Live Monitor",
-            path: "/live",
-            icon: Activity,
-        },
-        {
             name: "Activity Logs",
             path: "/activities",
             icon: History,
@@ -76,22 +60,7 @@ const DashboardLayout = () => {
             path: "/enrollment-tokens",
             icon: KeyRound,
         },
-        {
-            name: "Alerts",
-            path: "/alerts",
-            icon: ShieldAlert,
-        },
-        {
-            name: "Reports",
-            path: "/reports",
-            icon: BarChart3,
-        },
-        {
-            name: "Settings",
-            path: "/settings",
-            icon: Settings,
-        },
-    ];
+    ].filter(item => admin || !["/employees", "/enrollment-tokens"].includes(item.path));
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">
@@ -131,7 +100,7 @@ const DashboardLayout = () => {
                 {/* PAGE CONTENT CONTAINER */}
                 <main
                     className="
-                        flex-1
+                        min-w-0 flex-1
                         overflow-y-auto
                         bg-[#F8FAFC]
                         dark:bg-[#0F172A]
@@ -142,7 +111,7 @@ const DashboardLayout = () => {
                     "
                 >
                     <div className="mx-auto max-w-7xl animate-fade-in">
-                        <Outlet />
+                        <Suspense fallback={<p>Loading…</p>}><Outlet /></Suspense>
                     </div>
                 </main>
             </div>

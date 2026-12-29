@@ -60,6 +60,10 @@ const LoginPage = () => {
             );
 
             const { employee: user, token } = response.data.data;
+            if (!["admin", "manager"].includes(user.role)) {
+                setError("This dashboard requires an administrator or manager account.");
+                return;
+            }
             login(user, token);
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -89,15 +93,15 @@ const LoginPage = () => {
                     {/* Upper Telemetry Pill */}
                     <div className="inline-flex items-center gap-2 rounded-full bg-slate-800/50 border border-slate-700/50 px-3 py-1 text-xs font-medium text-slate-300 backdrop-blur-xs">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Production Environment Alpha
+                        Restricted workspace
                     </div>
 
                     <div className="space-y-6">
                         <h1 className="text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-linear-to-r from-white via-slate-200 to-slate-400">
-                            ChaiBreak Detector
+                            EMS Operations
                         </h1>
                         <p className="text-slate-400 leading-relaxed text-base max-w-md">
-                            Access your comprehensive management gateway. Monitor workspace metrics, track hardware operational health, and inspect critical enterprise events in one unified flow.
+                            Check device connectivity, review synchronization issues and find activity records.
                         </p>
                     </div>
 
@@ -106,15 +110,15 @@ const LoginPage = () => {
                         <div className="flex items-center gap-4 rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
                             <Activity className="h-5 w-5 text-blue-400 shrink-0" />
                             <div>
-                                <h4 className="text-sm font-semibold text-slate-200">Real-time Analytics</h4>
-                                <p className="text-xs text-slate-400">Constant stream parsing and evaluation</p>
+                                <h4 className="text-sm font-semibold text-slate-200">Device health</h4>
+                                <p className="text-xs text-slate-400">Live heartbeats and queue reports</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-4 rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
                             <Server className="h-5 w-5 text-indigo-400 shrink-0" />
                             <div>
-                                <h4 className="text-sm font-semibold text-slate-200">Secured Node Architecture</h4>
-                                <p className="text-xs text-slate-400">Isolated credential handling loops</p>
+                                <h4 className="text-sm font-semibold text-slate-200">Activity history</h4>
+                                <p className="text-xs text-slate-400">Filter by device, application or date</p>
                             </div>
                         </div>
                     </div>
@@ -124,9 +128,8 @@ const LoginPage = () => {
                 <div className="flex items-center gap-6 text-xs text-slate-500 border-t border-slate-800/60 pt-6">
                     <div className="flex items-center gap-1.5">
                         <Cpu size={14} />
-                        <span>Core clusters online</span>
+                        <span>Administrator and manager access</span>
                     </div>
-                    <div>v2026.1.4</div>
                 </div>
             </div>
 
@@ -143,8 +146,8 @@ const LoginPage = () => {
                                 <ShieldCheck className="h-5 w-5" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-white tracking-tight">Identity Gate</h2>
-                                <p className="text-xs text-slate-400">Enterprise Access Terminal</p>
+                                <h2 className="text-xl font-bold text-white tracking-tight">Sign in</h2>
+                                <p className="text-xs text-slate-400">EMS Operations</p>
                             </div>
                         </div>
 
@@ -154,7 +157,7 @@ const LoginPage = () => {
                             {/* Email Module Block */}
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-                                    Operational Email Address
+                                    Email address
                                 </label>
                                 <div className="relative">
                                     <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -217,10 +220,10 @@ const LoginPage = () => {
                                 {loading ? (
                                     <>
                                         <Loader2 size={16} className="animate-spin" />
-                                        <span>Requesting Vault...</span>
+                                        <span>Signing in…</span>
                                     </>
                                 ) : (
-                                    <span>Authenticate Identity</span>
+                                    <span>Sign in</span>
                                 )}
                             </button>
                         </form>
@@ -228,7 +231,7 @@ const LoginPage = () => {
 
                     {/* Bottom Status Feedback Context line */}
                     <p className="text-center text-xs text-slate-500">
-                        Protected workspace. Unauthorized compilation attempts are monitored.
+                        Use your organization’s administrator or manager account.
                     </p>
                 </div>
             </div>

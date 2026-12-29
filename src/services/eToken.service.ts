@@ -1,10 +1,10 @@
-import axios from "axios";
+import { api } from "./operations";
 import { authHeaders } from "../utils/authHeader";
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 export interface EToken {
     enrollmentToken: string;
+    expiresAt: string;
 }
 
 export interface ETokenApiResponse<T> {
@@ -19,15 +19,6 @@ export interface ETokenApiResponse<T> {
 }
 
 export const generateEToken = async (): Promise<ETokenApiResponse<EToken>> => {
-    try {
-        const { data } = await axios.post(
-            `${API_URL}/enrollment/token`, {},
-            authHeaders(),
-        );
-
-        return data;
-    } catch (error) {
-        console.error("Failed to fetch employees", error);
-        throw error;
-    }
-}
+    const { data } = await api.post("enrollment/token", {}, authHeaders());
+    return data;
+};

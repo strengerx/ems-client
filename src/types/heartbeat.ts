@@ -7,6 +7,8 @@ export interface HeartbeatEvent {
     status: IDeviceClientResponse["status"];
     lastSeen: string;
     agentVersion?: string;
+    observedMetrics?: IDeviceClientResponse["observedMetrics"];
+    storage?: IDeviceClientResponse["storage"];
     metrics?: Partial<IDeviceClientResponse["metrics"]>;
     currentActivity?: IDeviceClientResponse["currentActivity"];
 }
@@ -20,6 +22,8 @@ export function mergeHeartbeatIntoDevice(device: IDeviceClientResponse, event: H
         status: event.status,
         lastSeen: event.lastSeen,
         agentVersion: event.agentVersion ?? device.agentVersion,
+        observedMetrics: event.observedMetrics,
+        storage: event.storage === undefined ? device.storage : event.storage,
         metrics: { ...device.metrics, ...event.metrics },
         currentActivity: event.currentActivity === undefined ? device.currentActivity : event.currentActivity,
     };

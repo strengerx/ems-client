@@ -69,7 +69,7 @@ export const useLiveDeviceStore = create<LiveDeviceStore>((set) => ({
                     continue;
                 }
 
-                const shouldKeepLiveFields = hasFreshHeartbeat(
+                const shouldKeepLiveFields = Date.parse(existing.lastSeen ?? "") > Date.parse(incoming.lastSeen ?? "") && hasFreshHeartbeat(
                     state.heartbeatReceivedAtById,
                     incoming._id,
                     now
@@ -83,6 +83,8 @@ export const useLiveDeviceStore = create<LiveDeviceStore>((set) => ({
                         lastSeen: existing.lastSeen,
                         currentActivity: existing.currentActivity,
                         metrics: existing.metrics,
+                        observedMetrics: existing.observedMetrics,
+                        storage: existing.storage,
                     }
                     : { ...existing, ...incoming };
 

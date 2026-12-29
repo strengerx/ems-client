@@ -28,7 +28,7 @@ const DevicePagination = ({
             <div className="flex items-center gap-2">
                 <button
                     type="button"
-                    onClick={onPrev}
+                    aria-label="Previous page" onClick={onPrev}
                     disabled={!canGoPrev}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
@@ -37,7 +37,7 @@ const DevicePagination = ({
 
                 <button
                     type="button"
-                    onClick={onNext}
+                    aria-label="Next page" onClick={onNext}
                     disabled={!canGoNext}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >

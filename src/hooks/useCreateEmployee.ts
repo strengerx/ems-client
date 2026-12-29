@@ -2,16 +2,13 @@ import { useQueryClient, useMutation } from "@tanstack/react-query"
 import { createEmployee } from "../services/employee.service";
 
 const useCreateEmployee = () => {
-    const queryClinet = useQueryClient();
+    const queryClient = useQueryClient();
     return useMutation({
         mutationFn: createEmployee,
         onSuccess: () => {
-            queryClinet.invalidateQueries({
-                queryKey: ["employees"]
+            queryClient.invalidateQueries({
+                queryKey: ["operations","employees"]
             })
-        },
-        onError: (error) => {
-            console.log(error);
         }
     })
 }

@@ -2,7 +2,11 @@ export type DeviceStatusFilter = "all" | "online" | "offline";
 
 export interface IDeviceClientResponse {
     _id: string;
-    employeeId?: string;
+    employeeId?: string | null;
+    employeeName?: string | null;
+    observedMetrics?: { cpu?: number | null; memory?: number | null };
+    storage?: { pending?: number; held?: number; paused: boolean; reason?: string | null;
+        bulkEnabled: boolean; metricsUnavailable: boolean; oldestPendingAgeMs?: number } | null;
 
     // Device
     deviceId: string;
