@@ -1,30 +1,37 @@
 import { useEffect } from "react";
-
+import { useQueryClient } from "@tanstack/react-query";
+import { socket } from "../services/socket.service";
 import { useLiveDeviceStore } from "../store/useLiveDeviceStore";
-import { useDeviceSocket } from "./useDeviceSocket";
+import type { HeartbeatEvent } from "../types/heartbeat";
 
-/**
- * Subscribes once to "heartbeat:update" (via the device-domain socket
- * layer) and merges each event into the live device store.
- * Single responsibility: heartbeat -> live-store merge. Offline-timeout
- * detection lives separately in useDeviceOfflineWatch, since it's a
- * different concern (absence of events, not an event itself).
- */
 export function useHeartbeatSync() {
-    const { subscribeToHeartbeat } = useDeviceSocket();
-    const mergeHeartbeat = useLiveDeviceStore((state) => state.mergeHeartbeat);
-
+    const client = useQueryClient();
     useEffect(() => {
-        const unsubscribe = subscribeToHeartbeat((heartbeat) => {
-            mergeHeartbeat(heartbeat);
-        });
-
+        let pending: HeartbeatEvent[] = [];
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        function flush() {
+            clearTimeout(timer);
+            timer = undefined;
+            useLiveDeviceStore.getState().mergeHeartbeats(pending);
+            pending = [];
+        }
+        function enqueue(event: HeartbeatEvent) {
+            if (!useLiveDeviceStore.getState().devices.has(event.id)) return;
+            pending.push(event);
+            if (pending.length >= 100) flush();
+            else timer ??= setTimeout(flush, 100);
+        }
+        // Socket.IO does not replay missed snapshots. Refresh active REST reports.
+        function reconcile() {
+            void client.invalidateQueries({ queryKey: ["operations", "devices"] });
+            void client.invalidateQueries({ queryKey: ["operations", "devices/overview"] });
+        }
+        socket.on("heartbeat:update", enqueue);
+        socket.io.on("reconnect", reconcile);
         return () => {
-            try {
-                unsubscribe();
-            } catch {
-                // noop
-            }
+            clearTimeout(timer);
+            socket.off("heartbeat:update", enqueue);
+            socket.io.off("reconnect", reconcile);
         };
-    }, [subscribeToHeartbeat, mergeHeartbeat]);
+    }, [client]);
 }

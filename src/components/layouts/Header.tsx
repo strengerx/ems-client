@@ -36,7 +36,7 @@ export default function Header({
             </strong>
             <div className="ml-auto flex items-center gap-2 text-xs">
                 <Radio size={16} className={isConnected ? "text-emerald-500" : "text-amber-500"} />
-                {isConnected ? "Live" : "Polling"}
+                <span>{isConnected ? "Live" : "Polling"}</span><span className="hidden md:inline">{isConnected ? " (Socket.IO)" : " (REST, 30s)"}</span>
             </div>
             <span className="muted hidden sm:block capitalize border-l pl-4">{user?.role}</span>
             <button className="control" onClick={signOut} aria-label="Sign out">

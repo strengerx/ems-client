@@ -27,6 +27,7 @@ export function useReport<T>(path: string, params: Record<string, string | numbe
             const response = await api.get<{ data: T }>(path, { ...authHeaders(), params, signal });
             return response.data.data;
         },
+        staleTime: 5_000,
         retry: 1,
         refetchInterval: 30_000,
     });

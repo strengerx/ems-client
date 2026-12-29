@@ -20,6 +20,7 @@ interface LiveDeviceStore {
     initialize: (devices: IDeviceClientResponse[]) => void;
     mergeSnapshot: (devices: IDeviceClientResponse[]) => void;
     mergeHeartbeat: (heartbeat: HeartbeatEvent) => void;
+    mergeHeartbeats: (events: HeartbeatEvent[]) => void;
     markStaleDevicesOffline: (timeoutMs?: number) => void;
     updateDevice: (
         _id: string,
@@ -40,7 +41,7 @@ const toDeviceMap = (devices: IDeviceClientResponse[]) => {
 const toDeviceList = (devices: Map<string, IDeviceClientResponse>) =>
     Array.from(devices.values());
 
-export const useLiveDeviceStore = create<LiveDeviceStore>((set) => ({
+export const useLiveDeviceStore = create<LiveDeviceStore>((set, get) => ({
     devices: new Map(),
     deviceList: [],
     heartbeatReceivedAtById: new Map(),
@@ -93,27 +94,33 @@ export const useLiveDeviceStore = create<LiveDeviceStore>((set) => ({
 
             }
 
-            return didUpdate ? { devices: map, deviceList: toDeviceList(map) } : state;
+            if (!didUpdate) return state;
+            const times = new Map(state.heartbeatReceivedAtById);
+            for (const id of times.keys()) if (!map.has(id)) times.delete(id);
+            return { devices: map, deviceList: toDeviceList(map), heartbeatReceivedAtById: times };
         }),
 
-    mergeHeartbeat: (heartbeat) =>
+    mergeHeartbeat: (heartbeat) => get().mergeHeartbeats([heartbeat]),
+
+    mergeHeartbeats: (events) =>
         set((state) => {
-            const deviceKey = heartbeat.id;
-            const existing = state.devices.get(deviceKey);
-            if (!existing) return state;
-            const nextDevice = mergeHeartbeatIntoDevice(existing, heartbeat);
-            if (nextDevice === existing) return state;
-            const map = new Map(state.devices);
-            map.set(deviceKey, nextDevice);
-
-            const heartbeatReceivedAtById = new Map(state.heartbeatReceivedAtById);
-            const receivedAt = Date.now();
-            heartbeatReceivedAtById.set(deviceKey, receivedAt);
-
-            return {
-                devices: map,
-                deviceList: toDeviceList(map),
-                heartbeatReceivedAtById,
+            let devices = state.devices;
+            let times = state.heartbeatReceivedAtById;
+            const now = Date.now();
+            for (const event of events) {
+                const existing = devices.get(event.id);
+                if (!existing) continue;
+                const next = mergeHeartbeatIntoDevice(existing, event);
+                if (next === existing) continue;
+                if (devices === state.devices) {
+                    devices = new Map(devices);
+                    times = new Map(times);
+                }
+                devices.set(event.id, next);
+                times.set(event.id, now);
+            }
+            return devices === state.devices ? state : {
+                devices, deviceList: toDeviceList(devices), heartbeatReceivedAtById: times,
             };
         }),
 
