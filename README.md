@@ -1,4 +1,16 @@
-# React + TypeScript + Vite
+# EMS dashboard
+
+Independent React/TypeScript client. Use Node 24.24.0 (see [.nvmrc](.nvmrc)).
+Run `npm ci`, `npm run lint` and `npm run build`. The
+[checks workflow](.github/workflows/checks.yml) does not test live API behavior.
+
+For local development, copy [.env.example](.env.example) to a new .env file if
+none exists. VITE_API_URL includes /api; VITE_SOCKETIO_URI uses the server origin.
+Both are public browser settings, never credentials. Start with
+`npm run dev -- --host 127.0.0.1` and allow the browser origin on the API.
+Overview numbers are placeholders; do not use them for fleet decisions.
+
+## Original scaffold notes
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
