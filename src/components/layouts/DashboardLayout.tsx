@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { ChartColumn, ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { CalendarDays, ChartColumn, ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -12,13 +12,14 @@ const DashboardLayout = () => {
 
     const accessToken = useAuthStore((state) => state.accessToken)
 
+    const employee = useAuthStore(state => state.user?.role === "employee");
     useEffect(() => {
-        if (!accessToken) return;
+        if (!accessToken || employee) return;
         connectSocket(`Bearer ${accessToken}`);
         return () => {
             disconnectSocket();
         };
-    }, [accessToken]);
+    }, [accessToken, employee]);
 
     useHeartbeatSync();
     const role = useAuthStore(state => state.user?.role);
@@ -35,7 +36,10 @@ const DashboardLayout = () => {
         setSidebarOpen(false);
     };
 
+    if (employee && location.pathname !== "/attendance") return <Navigate to="/attendance" replace />;
+
     const navItems = [
+        { name: "Attendance", path: "/attendance", icon: CalendarDays },
         {
             name: "Dashboard",
             path: "/",
@@ -63,7 +67,7 @@ const DashboardLayout = () => {
         },
         { name: "Reports", path: "/reports", icon: ChartColumn },
         { name: "Security history", path: "/audit", icon: ShieldCheck },
-    ].filter(item => admin || (!["/audit", "/employees", "/enrollment-tokens"].includes(item.path) && (item.path !== "/reports" || role === "manager")));
+    ].filter(item => employee ? item.path === "/attendance" : admin || (!["/audit", "/employees", "/enrollment-tokens"].includes(item.path) && (item.path !== "/reports" || role === "manager")));
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">

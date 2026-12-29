@@ -125,3 +125,14 @@ date range. Use Refresh to reload both the list and report. Admin CSV and
 Excel downloads use the last applied selection, not unsaved form edits.
 The summary adds recorded device time; it is not a timesheet. See
 [report definitions](<../EMS-A V2/docs/phases/PHASE-22.md>).
+
+## Phase 23 - attendance and typography
+
+Employee accounts sign in to their own attendance view without a fleet socket.
+Admins and managers can review team exceptions. Admins can set an organization
+schedule or a full per-person replacement. Devices > Connection history shows
+heartbeat connectivity, not attendance. See the [operating guide](<../EMS-A V2/docs/phases/PHASE-23.md>).
+
+Reinstall locked dependencies before building. Bricolage Grotesque headings
+and Onest interface text use locally bundled Fontsource variable fonts;
+no external font service is required.

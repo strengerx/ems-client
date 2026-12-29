@@ -73,10 +73,6 @@ const LoginPage = () => {
             );
 
             const { employee: user, token } = response.data.data;
-            if (!["admin", "manager"].includes(user.role)) {
-                setError("This dashboard requires an administrator or manager account.");
-                return;
-            }
             login(user, token);
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -151,7 +147,7 @@ const LoginPage = () => {
                 <div className="flex items-center gap-6 text-xs text-slate-500 border-t border-slate-800/60 pt-6">
                     <div className="flex items-center gap-1.5">
                         <Cpu size={14} />
-                        <span>Administrator and manager access</span>
+                        <span>Operations and attendance</span>
                     </div>
                 </div>
             </div>
@@ -259,7 +255,7 @@ const LoginPage = () => {
 
                     {/* Bottom Status Feedback Context line */}
                     <p className="text-center text-xs text-slate-500">
-                        Use your organization’s administrator or manager account.
+                        Use your organization account to continue.
                     </p>
                 </div>
             </div>

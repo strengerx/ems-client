@@ -163,6 +163,7 @@ export default function DevicesPage() {
                                                         {d.hostname || d.deviceId}
                                                     </Link>
                                                     <p className="muted">Agent {d.agentVersion}</p>
+                                                    <Link className="action" to={"/connectivity/"+d._id}>Connection history</Link>
                                                 </td>
                                                 <td>
                                                     <strong

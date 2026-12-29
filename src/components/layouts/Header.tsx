@@ -34,10 +34,10 @@ export default function Header({
             <strong className="tracking-tight">
                 EMS <span className="hidden sm:inline">Operations</span>
             </strong>
-            <div className="ml-auto flex items-center gap-2 text-xs">
+            {user?.role === "employee" ? <span className="ml-auto muted">My shifts</span> : <div className="ml-auto flex items-center gap-2 text-xs">
                 <Radio size={16} className={isConnected ? "text-emerald-500" : "text-amber-500"} />
                 <span>{isConnected ? "Live" : "Polling"}</span><span className="hidden md:inline">{isConnected ? " (Socket.IO)" : " (REST, 30s)"}</span>
-            </div>
+            </div>}
             <span className="muted hidden sm:block capitalize border-l pl-4">{user?.role}</span>
             <button className="control" onClick={signOut} aria-label="Sign out">
                 <LogOut size={15} />

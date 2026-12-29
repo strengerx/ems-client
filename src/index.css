@@ -1,10 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/bricolage-grotesque";
 
 /* Tailwind Theme */
 @theme {
     /* Typography */
-    --font-sans: "Segoe UI", system-ui, sans-serif;
-    --font-display: var(--font-sans);
+    --font-sans: "Onest Variable", system-ui, sans-serif;
+    --font-display: "Bricolage Grotesque Variable", var(--font-sans);
     --font-mono: Consolas, monospace;
 
     /* Animations */
@@ -43,7 +45,7 @@
 
         line-height: 1.5;
         text-rendering: optimizeLegibility;
-        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        font-variant-numeric: tabular-nums;
 
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -71,8 +73,9 @@
         line-height: 1.15;
     }
 
+    h1 span, h2 span, header strong, header strong span { font-family: var(--font-display); }
+
     p,
-    span,
     label,
     button,
     input,

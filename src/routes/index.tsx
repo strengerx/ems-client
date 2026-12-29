@@ -9,6 +9,8 @@ import NotFound from "../pages/notfound/NotFound";
 const Layout = lazy(() => import("../components/layouts/DashboardLayout"));
 const Dashboard = lazy(() => import("../pages/dashboard/DashboardPage"));
 const Devices = lazy(() => import("../pages/device/DevicesPage"));
+const Attendance = lazy(() => import("../pages/attendance/AttendancePage"));
+const Connectivity = lazy(() => import("../pages/attendance/Connectivity"));
 const Reports = lazy(() => import("../pages/reports/ReportsPage"));
 const History = lazy(() => import("../pages/activity/ActivitiesPage"));
 const Audit = lazy(() => import("../pages/security/AuditPage"));
@@ -38,6 +40,8 @@ const router = createBrowserRouter([
                     </Suspense>
                 ),
                 children: [
+                    { path: "attendance", element: <Attendance /> },
+                    { path: "connectivity/:id", element: <Connectivity /> },
                     { index: true, element: <Dashboard /> },
                     { path: "devices", element: <Devices /> },
                     { path: "live", element: <Navigate to="/devices?status=online" replace /> },
