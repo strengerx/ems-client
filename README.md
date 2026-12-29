@@ -107,3 +107,12 @@ export default defineConfig([
   },
 ])
 ```
+
+## Phase 21 - reconnect behavior
+
+Use one VITE_SOCKETIO_URI pointing at the API or its load balancer. Keep
+Socket.IO session affinity enabled for HTTP long polling. Network retries
+use randomized backoff (1 second base, 15 seconds maximum). Device and
+overview reports refresh after the authenticated socket reconnects, not
+just when its underlying transport opens. REST polling remains available.
+Explicit server session revocation signs the user out instead of reconnecting.

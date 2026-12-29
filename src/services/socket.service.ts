@@ -14,6 +14,10 @@ import { io } from "socket.io-client";
  */
 export const socket = io(import.meta.env.VITE_SOCKETIO_URI, {
     autoConnect: false,
+    // Keep retries spread across the fleet after a gateway or API outage.
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 15000,
+    randomizationFactor: 0.75,
 });
 
 socket.on("connect", () => {

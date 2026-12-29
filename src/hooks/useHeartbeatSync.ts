@@ -22,16 +22,24 @@ export function useHeartbeatSync() {
             else timer ??= setTimeout(flush, 100);
         }
         // Socket.IO does not replay missed snapshots. Refresh active REST reports.
+        let interrupted = false;
+        function markInterrupted() { interrupted = true; }
         function reconcile() {
+            if (!interrupted) return;
+            interrupted = false;
             void client.invalidateQueries({ queryKey: ["operations", "devices"] });
             void client.invalidateQueries({ queryKey: ["operations", "devices/overview"] });
         }
         socket.on("heartbeat:update", enqueue);
-        socket.io.on("reconnect", reconcile);
+        socket.on("disconnect", markInterrupted);
+        socket.on("connect_error", markInterrupted);
+        socket.on("connect", reconcile);
         return () => {
             clearTimeout(timer);
             socket.off("heartbeat:update", enqueue);
-            socket.io.off("reconnect", reconcile);
+            socket.off("disconnect", markInterrupted);
+            socket.off("connect_error", markInterrupted);
+            socket.off("connect", reconcile);
         };
     }, [client]);
 }
