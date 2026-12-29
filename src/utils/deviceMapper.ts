@@ -33,11 +33,8 @@ export function matchesSearchQuery(
 
     const needle = query.trim().toLowerCase();
 
-    return (
-        device.hostname.toLowerCase().includes(needle) ||
-        device.username.toLowerCase().includes(needle) ||
-        device.ipAddress.toLowerCase().includes(needle)
-    );
+    return [device.deviceId, device.hostname, device.username, device.ipAddress]
+        .some(value => value?.toLowerCase().includes(needle));
 }
 
 export function filterDevices(

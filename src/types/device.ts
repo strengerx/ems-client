@@ -6,10 +6,10 @@ export interface IDeviceClientResponse {
 
     // Device
     deviceId: string;
-    hostname: string;
-    username: string;
-    ipAddress: string;
-    macAddress: string;
+    hostname?: string;
+    username?: string;
+    ipAddress?: string;
+    macAddress?: string;
     operatingSystem: string;
     agentVersion: string;
 

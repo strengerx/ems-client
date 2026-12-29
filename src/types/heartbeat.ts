@@ -1,42 +1,26 @@
 import type { IDeviceClientResponse } from "./device";
 
+// The API emits its persisted snapshot, not the agent's private collector input.
 export interface HeartbeatEvent {
-    status: IDeviceClientResponse["status"];
-    agentVersion: string;
-    timestamp: string;
     id: string;
-    deviceId: string | null;
-    macAddress: string;
-    mac_address?: string;
-    device_id?: string | null;
-    hostname: string;
+    deviceId: string;
+    status: IDeviceClientResponse["status"];
+    lastSeen: string;
+    agentVersion?: string;
+    metrics?: Partial<IDeviceClientResponse["metrics"]>;
+    currentActivity?: IDeviceClientResponse["currentActivity"];
+}
 
-    activity: {
-        appName: string;
-        windowTitle: string;
-        path: string;
-        pid: number;
-        startedAt: number;
-    };
-
-    metrics: {
-        cpuPercent: number;
-        memoryPercent: number;
-        disk: {
-            usage: number;
-        };
-        network: {
-            rxBytesPerSec: number;
-            txBytesPerSec: number;
-        };
-        uptime: number;
-    };
-
-    idle: {
-        isIdle: boolean;
-        idleMs: number;
-        idleSeconds: number;
-        idleSince: string;
-        lastInputAt: string;
+export function mergeHeartbeatIntoDevice(device: IDeviceClientResponse, event: HeartbeatEvent) {
+    const time = Date.parse(event.lastSeen);
+    if (event.id !== device._id || event.deviceId !== device.deviceId ||
+        !Number.isFinite(time) || (device.lastSeen && time < Date.parse(device.lastSeen))) return device;
+    return {
+        ...device,
+        status: event.status,
+        lastSeen: event.lastSeen,
+        agentVersion: event.agentVersion ?? device.agentVersion,
+        metrics: { ...device.metrics, ...event.metrics },
+        currentActivity: event.currentActivity === undefined ? device.currentActivity : event.currentActivity,
     };
 }

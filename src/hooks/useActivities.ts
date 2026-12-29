@@ -4,7 +4,8 @@ import { fetchActivities } from "../services/activitiy.service"
 const useActivities = () => useQuery({
     queryKey: ["activities"],
     queryFn: fetchActivities,
-    staleTime: 30 * 1000
+    refetchInterval: 30_000,
+    staleTime: 30_000
 })
 
 export default useActivities

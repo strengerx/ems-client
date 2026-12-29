@@ -8,6 +8,9 @@ For local development, copy [.env.example](.env.example) to a new .env file if
 none exists. VITE_API_URL includes /api; VITE_SOCKETIO_URI uses the server origin.
 Both are public browser settings, never credentials. Start with
 `npm run dev -- --host 127.0.0.1` and allow the browser origin on the API.
+Admin and manager sessions receive heartbeat:update snapshots by server ID.
+Devices without a reported hostname display the local device ID. Activity lists
+refresh every 30 seconds while observed; they are not foreground telemetry.
 Overview numbers are placeholders; do not use them for fleet decisions.
 
 ## Original scaffold notes

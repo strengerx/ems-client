@@ -9,25 +9,18 @@ interface DeviceTableRowProps {
 }
 
 const DeviceTableRow = ({ device }: DeviceTableRowProps) => {
-    console.log("[live-device-debug] DeviceTableRow:render", {
-        deviceId: device._id,
-        status: device.status,
-        activity: device.currentActivity?.appName,
-        idle: device.currentActivity?.idle,
-        lastSeen: device.lastSeen,
-    });
 
     return (
         <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10 transition-colors duration-150">
             {/* Device */}
             <td className="px-6 py-4">
                 <div className="font-semibold text-slate-900 dark:text-slate-100">
-                    {device.hostname}
+                    {device.hostname || device.deviceId}
                 </div>
 
                 <div className="flex flex-col gap-0.5 mt-1">
                     <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                        {device.ipAddress}
+                        {device.ipAddress || "Not reported"}
                     </div>
 
                     <div className="text-[11px] text-slate-400 dark:text-slate-500">
@@ -39,7 +32,7 @@ const DeviceTableRow = ({ device }: DeviceTableRowProps) => {
             {/* User */}
             <td className="px-6 py-4">
                 <div className="font-medium text-slate-900 dark:text-slate-200">
-                    {device.username}
+                    {device.username || "Not reported"}
                 </div>
             </td>
 

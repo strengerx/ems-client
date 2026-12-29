@@ -187,7 +187,7 @@ const ActivitiesPage = () => {
                                         {/* DEVICE */}
                                         <td className="px-6 py-4">
                                             <div className="font-semibold text-slate-900 dark:text-slate-100">
-                                                {activity.device?.hostname ?? "Unknown"}
+                                                {activity.device?.hostname || activity.deviceId}
                                             </div>
                                             <div className="flex flex-col gap-0.5 mt-1">
                                                 {activity.device?.ipAddress && (

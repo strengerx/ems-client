@@ -17,7 +17,6 @@ export function useHeartbeatSync() {
     useEffect(() => {
         const unsubscribe = subscribeToHeartbeat((heartbeat) => {
             mergeHeartbeat(heartbeat);
-            console.log(Date.now());
         });
 
         return () => {

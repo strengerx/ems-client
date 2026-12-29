@@ -4,7 +4,8 @@ import { recentActivities } from "../services/activitiy.service"
 const useRecentActivities = () => useQuery({
     queryKey: ["recent-activities"],
     queryFn: recentActivities,
-    staleTime: 30 * 1000
+    refetchInterval: 30_000,
+    staleTime: 30_000
 })
 
 export default useRecentActivities
