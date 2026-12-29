@@ -1,3 +1,5 @@
+import { api } from "../../services/operations";
+import { authHeaders } from "../../utils/authHeader";
 import { Menu, LogOut, Radio, PanelsTopLeft } from "lucide-react";
 import useAuthStore from "../../store/authStore";
 import { useDeviceSocket } from "../../hooks/useDeviceSocket";
@@ -10,7 +12,17 @@ export default function Header({
     sidebarOpen: boolean;
 }) {
     const { isConnected } = useDeviceSocket();
-    const { user, logout } = useAuthStore();
+    const { user, logout, accessToken } = useAuthStore();
+    async function signOut() {
+        try {
+            await api.post("auth/logout", {}, authHeaders());
+        } catch {
+            if (useAuthStore.getState().accessToken === accessToken)
+                alert("Signed out locally. Server revocation could not be confirmed.");
+        } finally {
+            if (useAuthStore.getState().accessToken === accessToken) logout();
+        }
+    }
     return (
         <header className="h-16 px-4 sm:px-6 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center gap-3">
             <button className="lg:hidden" aria-label="Menu" aria-expanded={sidebarOpen} onClick={toggleSideBar}>
@@ -27,7 +39,7 @@ export default function Header({
                 {isConnected ? "Live" : "Polling"}
             </div>
             <span className="muted hidden sm:block capitalize border-l pl-4">{user?.role}</span>
-            <button className="control" onClick={logout} aria-label="Sign out">
+            <button className="control" onClick={signOut} aria-label="Sign out">
                 <LogOut size={15} />
                 <span className="hidden sm:inline">Sign out</span>
             </button>

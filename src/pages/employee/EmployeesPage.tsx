@@ -1,11 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { type Page, useReport } from "../../services/operations";
+import { authHeaders } from "../../utils/authHeader";
+import { api, type Page, useReport } from "../../services/operations";
 import { Pager, Refresh, Status, Title } from "../../components/Operations";
 import type { Employee } from "../../types/employee";
 
 export default function EmployeesPage() {
     const [page, go] = useState(1);
+    const [notice, setNotice] = useState("");
+    async function revoke(person: Employee) {
+        if (!confirm("Sign out all sessions for " + person.email + "?")) return;
+        try {
+            await api.post("employees/" + person._id + "/revoke-sessions", {}, authHeaders());
+            setNotice("Sessions revoked for " + person.name + ".");
+        } catch {
+            setNotice("Could not revoke sessions.");
+        }
+    }
     const [q, search] = useState("");
     const result = useReport<Page<Employee>>("employees", { q: q || undefined, page, limit: 20 });
     return (
@@ -44,6 +55,9 @@ export default function EmployeesPage() {
                         Reset
                     </button>
                 </form>
+                <p role="status" className="px-5">
+                    {notice}
+                </p>
                 <Status query={result} />
                 {result.data && (
                     <>
@@ -58,6 +72,7 @@ export default function EmployeesPage() {
                                         <th>Email</th>
                                         <th>Role</th>
                                         <th>Account</th>
+                                        <th>Sessions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -67,6 +82,11 @@ export default function EmployeesPage() {
                                             <td>{person.email}</td>
                                             <td className="capitalize">{person.role}</td>
                                             <td>{person.active ? "Active" : "Inactive"}</td>
+                                            <td>
+                                                <button className="action" onClick={() => revoke(person)}>
+                                                    Sign out all
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>

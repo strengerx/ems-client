@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
+import { ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -60,7 +60,8 @@ const DashboardLayout = () => {
             path: "/enrollment-tokens",
             icon: KeyRound,
         },
-    ].filter(item => admin || !["/employees", "/enrollment-tokens"].includes(item.path));
+        { name: "Security history", path: "/audit", icon: ShieldCheck },
+    ].filter(item => admin || !["/audit", "/employees", "/enrollment-tokens"].includes(item.path));
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">

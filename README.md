@@ -25,6 +25,15 @@ Run npm run test:dashboard from the adjacent agent checkout to exercise
 the production build against a disposable local API, MongoDB and Edge.
 The dashboard lockfile includes playwright-core; no browser is downloaded.
 
+## Security operations
+
+Sign in again following the session upgrade. Sign out ends the server session.
+Admins can use Employees → Sign out all, Devices → Credentials and Security
+history. Managers cannot perform these actions. An issued recovery ticket
+does not invalidate an active credential until it is redeemed. For suspected
+compromise revoke first; transfer the replacement ticket privately. Never
+paste credentials into issue reports or browser environment variables.
+
 ## Original scaffold notes
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

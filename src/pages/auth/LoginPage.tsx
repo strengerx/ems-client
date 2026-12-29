@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { Eye, EyeOff, ShieldCheck, Mail, Lock, Loader2, Server, Activity, Cpu } from "lucide-react";
 import axios from "axios";
@@ -34,6 +34,18 @@ const LoginPage = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    const [remaining, setRemaining] = useState(0);
+    const [retryAt, setRetryAt] = useState(0);
+    useEffect(() => {
+        if (!retryAt) return;
+        const timer = setInterval(() => {
+            const seconds = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+            setRemaining(seconds);
+            if (!seconds) setRetryAt(0);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [retryAt]);
+
     const [formData, setFormData] = useState<FormInputs>({ email: "", password: "" });
 
     const login = useAuthStore((state) => state.login);
@@ -49,6 +61,7 @@ const LoginPage = () => {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (loading || remaining > 0) return;
 
         try {
             setLoading(true);
@@ -67,7 +80,17 @@ const LoginPage = () => {
             login(user, token);
         } catch (err) {
             if (axios.isAxiosError(err)) {
-                setError(err.response?.data?.message || "Invalid email or password");
+                if (err.response?.status === 429) {
+                    const seconds = Number(err.response.headers["retry-after"]);
+                    if (Number.isSafeInteger(seconds) && seconds > 0) {
+                        setRemaining(seconds);
+                        setRetryAt(Date.now() + seconds * 1000);
+                    } else {
+                        setError("Too many requests. Please wait before signing in again.");
+                    }
+                } else {
+                    setError(err.response?.data?.message || "Could not reach the sign-in service.");
+                }
             } else {
                 setError("Something went wrong");
             }
@@ -204,6 +227,11 @@ const LoginPage = () => {
                             </div>
 
                             {/* Error Inline Context Window */}
+                            {remaining > 0 && (
+                                <p role="status" className="text-sm text-amber-300">
+                                    Too many requests. Try again in {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}.
+                                </p>
+                            )}
                             {error && (
                                 <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-400 flex items-center gap-2">
                                     <span className="h-1.5 w-1.5 rounded-full bg-rose-400 shrink-0" />
@@ -214,7 +242,7 @@ const LoginPage = () => {
                             {/* Execution Fire Hook Action Button */}
                             <button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || remaining > 0}
                                 className="h-11 w-full mt-2 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-sm text-white shadow-lg shadow-blue-600/10 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? (

@@ -10,6 +10,7 @@ const Layout = lazy(() => import("../components/layouts/DashboardLayout"));
 const Dashboard = lazy(() => import("../pages/dashboard/DashboardPage"));
 const Devices = lazy(() => import("../pages/device/DevicesPage"));
 const History = lazy(() => import("../pages/activity/ActivitiesPage"));
+const Audit = lazy(() => import("../pages/security/AuditPage"));
 const Enrollment = lazy(() => import("../pages/enrollment/CreateTokenPage"));
 const Employees = lazy(() => import("../pages/employee/EmployeesPage"));
 const Create = lazy(() => import("../pages/employee/CreateEmployee"));
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
                     {
                         element: <AdminOnly />,
                         children: [
+                            { path: "audit", element: <Audit /> },
                             { path: "employees", element: <Employees /> },
                             { path: "employees/new", element: <Create /> },
                             { path: "enrollment-tokens", element: <Enrollment /> },

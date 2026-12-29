@@ -8,9 +8,27 @@ import useAuthStore from "./store/authStore";
 import { useLiveDeviceStore } from "./store/useLiveDeviceStore";
 import { api } from "./services/operations";
 
+import { jwtDecode } from "jwt-decode";
+
 const queryClient = new QueryClient();
+let expiryTimer: ReturnType<typeof setTimeout>;
+function scheduleExpiry(token: string | null) {
+    clearTimeout(expiryTimer);
+    if (!token) return;
+    let deadline = 0;
+    try { deadline = (jwtDecode(token).exp ?? 0) * 1000; } catch { /* invalid local session */ }
+    const check = () => {
+        if (useAuthStore.getState().accessToken !== token) return;
+        const remaining = deadline - Date.now();
+        if (remaining > 0) expiryTimer = setTimeout(check, Math.min(remaining, 2147483647));
+        else useAuthStore.getState().logout();
+    };
+    check();
+}
+scheduleExpiry(useAuthStore.getState().accessToken);
 useAuthStore.subscribe((next, previous) => {
   if (next.accessToken !== previous.accessToken) {
+    scheduleExpiry(next.accessToken);
     queryClient.clear();
     useLiveDeviceStore.getState().clear();
   }

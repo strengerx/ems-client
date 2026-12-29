@@ -1,3 +1,4 @@
+import useAuthStore from "../store/authStore";
 import { io } from "socket.io-client";
 
 /**
@@ -20,7 +21,9 @@ socket.on("connect", () => {
 });
 
 socket.on("disconnect", (reason) => {
-    console.log("Disconnected:", reason);
+    if (reason === "io server disconnect" && currentToken === "Bearer " + useAuthStore.getState().accessToken) {
+        useAuthStore.getState().logout();
+    }
 });
 
 socket.on("connect_error", (err) => {

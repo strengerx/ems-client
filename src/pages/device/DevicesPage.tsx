@@ -5,6 +5,7 @@ import type { IDeviceClientResponse as Device } from "../../types/device";
 import { Pager, Refresh, Status, Title } from "../../components/Operations";
 import useAuthStore from "../../store/authStore";
 import { useLiveDeviceStore } from "../../store/useLiveDeviceStore";
+import CredentialActions from "./CredentialActions";
 import Assignment from "./Assignment";
 
 function Queue({ device }: { device: Device }) {
@@ -189,6 +190,7 @@ export default function DevicesPage() {
                                                             {d.employeeId ? "Reassign" : "Assign"}
                                                         </button>
                                                     )}
+                                                    {admin && <CredentialActions device={d} />}
                                                 </td>
                                                 <td className="whitespace-nowrap">
                                                     {percent(d.observedMetrics?.cpu)} /{" "}
