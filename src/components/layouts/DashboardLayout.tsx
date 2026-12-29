@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
+import { ChartColumn, ShieldCheck, LayoutDashboard, Users, Laptop, KeyRound, History } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -21,7 +21,8 @@ const DashboardLayout = () => {
     }, [accessToken]);
 
     useHeartbeatSync();
-    const admin = useAuthStore(state => state.user?.role === "admin");
+    const role = useAuthStore(state => state.user?.role);
+    const admin = role === "admin";
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const location = useLocation();
@@ -60,8 +61,9 @@ const DashboardLayout = () => {
             path: "/enrollment-tokens",
             icon: KeyRound,
         },
+        { name: "Reports", path: "/reports", icon: ChartColumn },
         { name: "Security history", path: "/audit", icon: ShieldCheck },
-    ].filter(item => admin || !["/audit", "/employees", "/enrollment-tokens"].includes(item.path));
+    ].filter(item => admin || (!["/audit", "/employees", "/enrollment-tokens"].includes(item.path) && (item.path !== "/reports" || role === "manager")));
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">

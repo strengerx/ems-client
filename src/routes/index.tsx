@@ -9,11 +9,17 @@ import NotFound from "../pages/notfound/NotFound";
 const Layout = lazy(() => import("../components/layouts/DashboardLayout"));
 const Dashboard = lazy(() => import("../pages/dashboard/DashboardPage"));
 const Devices = lazy(() => import("../pages/device/DevicesPage"));
+const Reports = lazy(() => import("../pages/reports/ReportsPage"));
 const History = lazy(() => import("../pages/activity/ActivitiesPage"));
 const Audit = lazy(() => import("../pages/security/AuditPage"));
 const Enrollment = lazy(() => import("../pages/enrollment/CreateTokenPage"));
 const Employees = lazy(() => import("../pages/employee/EmployeesPage"));
 const Create = lazy(() => import("../pages/employee/CreateEmployee"));
+
+function ReportAccess() {
+    const role = useAuthStore(state => state.user?.role);
+    return role === "admin" || role === "manager" ? <Reports /> : <Navigate to="/" replace />;
+}
 
 function AdminOnly() {
     return useAuthStore((s) => s.user?.role) === "admin" ? <Outlet /> : <Navigate to="/" replace />;
@@ -35,6 +41,7 @@ const router = createBrowserRouter([
                     { index: true, element: <Dashboard /> },
                     { path: "devices", element: <Devices /> },
                     { path: "live", element: <Navigate to="/devices?status=online" replace /> },
+                    { path: "reports", element: <ReportAccess /> },
                     { path: "activities", element: <History /> },
                     {
                         element: <AdminOnly />,

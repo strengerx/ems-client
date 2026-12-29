@@ -116,3 +116,12 @@ use randomized backoff (1 second base, 15 seconds maximum). Device and
 overview reports refresh after the authenticated socket reconnects, not
 just when its underlying transport opens. REST polling remains available.
 Explicit server session revocation signs the user out instead of reconnecting.
+
+## Phase 22 - activity reports
+
+Admins and managers can open Reports, apply inclusive UTC dates and choose
+daily, Monday-week or monthly grouping. The employee list reflects the applied
+date range. Use Refresh to reload both the list and report. Admin CSV and
+Excel downloads use the last applied selection, not unsaved form edits.
+The summary adds recorded device time; it is not a timesheet. See
+[report definitions](<../EMS-A V2/docs/phases/PHASE-22.md>).
