@@ -1,15 +1,9 @@
+import { organizationZone, boundary, tableTime, duration } from "../../utils/dateTime";
 import { useSearchParams } from "react-router-dom";
 import { Pager, Refresh, Status, Title } from "../../components/Operations";
 import { useReport, type Page } from "../../services/operations";
 import type { IActivitiesClientResponse as Activity } from "../../types/activities";
 
-function boundary(day: string | null, offset = 0) {
-    if (!day) return undefined;
-    const date = new Date(day + "T00:00:00");
-    if (!Number.isFinite(+date)) return undefined;
-    date.setDate(date.getDate() + offset);
-    return date.toISOString();
-}
 
 export default function ActivitiesPage() {
     const [params, set] = useSearchParams();
@@ -31,7 +25,7 @@ export default function ActivitiesPage() {
                 detail={
                     day
                         ? "Last 24 hours · Apply filters to change the range"
-                        : "Start times in your local time zone · Inclusive dates"
+                        : "Start times in "+organizationZone+" · Inclusive dates"
                 }
             >
                 <Refresh query={result} />
@@ -123,14 +117,14 @@ export default function ActivitiesPage() {
                                             <td className="break-all min-w-36">
                                                 {row.device?.hostname || row.deviceId}
                                             </td>
-                                            <td>{new Date(row.startedAt).toLocaleString()}</td>
+                                            <td>{tableTime(row.startedAt)}</td>
                                             <td>
-                                                {row.endedAt ? new Date(row.endedAt).toLocaleString() : "—"}
+                                                {row.endedAt ? tableTime(row.endedAt) : "—"}
                                             </td>
                                             <td className="whitespace-nowrap">
                                                 {row.duration == null
                                                     ? "—"
-                                                    : row.duration.toLocaleString() + " s"}
+                                                    : duration(row.duration*1000)}
                                             </td>
                                         </tr>
                                     ))}

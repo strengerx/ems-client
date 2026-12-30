@@ -1,3 +1,5 @@
+import { confirmAction } from "../../store/confirmation";
+import { exact } from "../../utils/dateTime";
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../services/operations";
@@ -24,7 +26,7 @@ export default function CredentialActions({ device }: { device: IDeviceClientRes
     async function perform(action: "revoke" | "recovery-ticket") {
         if (
             action === "revoke" &&
-            !confirm(
+            !await confirmAction(
                 "Revoke this device credential and cancel pending recovery tickets? The agent will stop sending data.",
             )
         )
@@ -67,7 +69,7 @@ export default function CredentialActions({ device }: { device: IDeviceClientRes
                 {issued && (
                     <>
                         <label className="filter">
-                            One-time recovery ticket · expires {new Date(issued.expiresAt).toLocaleTimeString()}
+                            One-time recovery ticket · expires {exact(issued.expiresAt)}
                             <input
                                 type="password"
                                 readOnly

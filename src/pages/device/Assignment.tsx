@@ -11,10 +11,16 @@ export default function Assignment({ device, close }: { device: Device; close: (
     const [q, search] = useState("");
     const [page, go] = useState(1);
     const [selected, select] = useState(device.employeeId ?? "");
+    const [name, setName] = useState(device.hostname ?? "");
+    const renamed = name.trim() !== (device.hostname ?? "");
+    const reassigned = selected !== (device.employeeId ?? "");
     const employees = useReport<Page<Employee>>("employees", { page, limit: 8, q: q || undefined });
     const cache = useQueryClient();
     const save = useMutation({
-        mutationFn: () => api.patch("devices/" + device._id, { employeeId: selected || null }, authHeaders()),
+        mutationFn: () => api.patch("devices/" + device._id, {
+            ...(reassigned ? { employeeId: selected || null } : {}),
+            ...(renamed ? { hostname: name.trim() } : {}),
+        }, authHeaders()),
         onSuccess: async () => {
             await cache.invalidateQueries({ queryKey: ["operations"] });
             close();
@@ -40,6 +46,10 @@ export default function Assignment({ device, close }: { device: Device; close: (
                 <p className="muted break-all">
                     {device.hostname || device.deviceId} · {device.employeeName || "Unassigned"}
                 </p>
+                <label className="filter">Device name
+                    <input className="field w-full" maxLength={80} disabled={save.isPending}
+                        placeholder="Optional display name" value={name} onChange={e=>setName(e.target.value)} />
+                </label>
                 <input
                     disabled={save.isPending}
                     className="field w-full"
@@ -96,7 +106,7 @@ export default function Assignment({ device, close }: { device: Device; close: (
                     </button>
                     <button
                         className="primary"
-                        disabled={save.isPending || selected === (device.employeeId ?? "")}
+                        disabled={save.isPending || (!renamed && !reassigned) || (renamed && !name.trim())}
                         onClick={() => save.mutate()}
                     >
                         {save.isPending ? "Saving…" : "Save assignment"}

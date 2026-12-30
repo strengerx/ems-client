@@ -1,3 +1,4 @@
+import { date, duration, time, monthInfo } from "../../utils/dateTime";
 import { useState } from "react";
 import { CalendarDays, Clock3 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,16 +13,8 @@ import Schedule, { type Settings } from "./Schedule";
 type Person = {_id:string; name:string};
 type Entry = {day:string; zone:string; kind:string; checkIn:string; checkOut:string|null;
     breakMs:number; idleMs:number; netMs:number; lateMs:number; earlyMs:number};
-type Data = {month:string; shift:{day:string;kind:string}; personal:boolean; configured:boolean; settings:Settings; defaults:Settings;
+type Data = {holidays:string[];leave:string[];month:string; shift:{day:string;kind:string}; personal:boolean; configured:boolean; settings:Settings; defaults:Settings;
     finished:boolean; records:Entry[]; active:null | (Entry & {id:string;revision:number;pause:string|null})};
-
-function duration(ms:number) {
-    if (ms<60000) return ms>0 ? "<1m" : "0m";
-    return Math.floor(ms/3600000)+"h "+Math.floor(ms%3600000/60000)+"m";
-}
-function time(value:string,zone:string) {
-    return new Date(value).toLocaleTimeString("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit"});
-}
 
 function PersonPicker({self,person,choose}:{self:Person;person:Person;choose:(p:Person)=>void}) {
     const [q,search] = useState("");
@@ -53,7 +46,7 @@ function Exceptions({month}:{month:string}) {
                 <th>Employee</th><th>Shift date</th><th>Late</th><th>Early</th>
             </tr></thead><tbody>
                 {result.data.data.map(row=><tr key={row.day+row.employeeId}>
-                    <td>{row.name} <small>{row.employeeId.slice(-6)}</small></td><td>{row.day} {row.zone}</td>
+                    <td>{row.name} <small>{row.employeeId.slice(-6)}</small></td><td>{date(row.day)} {row.zone}</td>
                     <td>{row.lateMs?duration(row.lateMs):"-"}</td><td>{row.earlyMs?duration(row.earlyMs):"-"}</td>
                 </tr>)}
             </tbody></table>
@@ -63,9 +56,7 @@ function Exceptions({month}:{month:string}) {
 }
 
 function Month({data}:{data:Data}) {
-    const start = new Date(data.month+"-01T00:00:00Z");
-    const offset = (start.getUTCDay()+6)%7;
-    const count = new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate();
+    const {offset,count,label:monthLabel}=monthInfo(data.month);
     const entries = new Map(data.records.map(r=>[r.day,r]));
     const closed = data.records.filter(row=>row.checkOut);
     const stats = [["Completed shifts",closed.length],["Net time",duration(closed.reduce((n,r)=>n+r.netMs,0))],
@@ -75,30 +66,31 @@ function Month({data}:{data:Data}) {
             <div key={label} className="panel p-4"><p className="muted">{label}</p>
                 <strong className="font-display text-2xl">{value}</strong></div>)}</div>
         <section className="panel p-3 sm:p-5">
-            <h2 className="mb-4 flex items-center gap-2"><CalendarDays size={18}/>{start.toLocaleDateString("en",{month:"long",year:"numeric",timeZone:"UTC"})}</h2>
+            <h2 className="mb-4 flex items-center gap-2"><CalendarDays size={18}/>{monthLabel}</h2>
             <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs">
                 {weekdays.map(day=><div className="font-semibold pb-2" key={day}>{day}</div>)}
                 {Array.from({length:count},(_,i)=>{
                     const day=data.month+"-"+String(i+1).padStart(2,"0");
                     const row=entries.get(day);
-                    const holiday=row ? row.kind==="Holiday" : data.settings.holidays.includes(day);
+                    const onLeave=row ? row.kind==="Leave" : data.leave.includes(day);
+                    const holiday=row ? row.kind==="Holiday" : data.settings.holidays.includes(day) || data.holidays.includes(day);
                     const off=data.configured && !data.settings.days.includes((offset+i)%7+1);
-                    const label=row ? (row.checkOut?duration(row.netMs):"Open") : holiday?"Holiday":off?"Off":"";
+                    const label=row ? (row.checkOut?duration(row.netMs):"Open") : onLeave?"Leave":holiday?"Holiday":off?"Off":"";
                     return <div key={day} style={i===0?{gridColumnStart:offset+1}:undefined}
-                        title={day+" "+label} className={"rounded-lg py-2 sm:py-3 "+(day===data.shift.day?"ring-2 ring-blue-500 ":"")+
-                            (row?"bg-teal-100 text-teal-900":holiday?"bg-amber-100 text-amber-900":off?"bg-slate-100 dark:bg-slate-900":"border border-slate-200 dark:border-slate-700")}>
+                        title={date(day)+" "+label} className={"rounded-lg py-2 sm:py-3 "+(day===data.shift.day?"ring-2 ring-blue-500 ":"")+
+                            (row?"bg-teal-100 text-teal-900":onLeave || holiday?"bg-amber-100 text-amber-900":off?"bg-slate-100 dark:bg-slate-900":"border border-slate-200 dark:border-slate-700")}>
                         <b>{i+1}</b><div className="hidden sm:block h-4 mt-1">{label}</div>
                     </div>;
                 })}
             </div>
-            <p className="muted mt-4">Teal: recorded · Amber: holiday · Blank days do not indicate absence. Totals exclude open shifts.</p>
+            <p className="muted mt-4">Teal: recorded · Amber: holiday or leave · Blank days do not indicate absence. Totals exclude open shifts.</p>
         </section>
         <section className="panel overflow-x-auto">
             <h2 className="p-5">Shift records</h2>
             {!data.records.length ? <p className="px-5 pb-5 muted">No check-ins this month.</p> :
             <table className="grid-table whitespace-nowrap">
                 <thead><tr>{["Shift date","In","Out","Break","Idle","Net","Late","Early"].map(h=><th key={h}>{h}</th>)}</tr></thead>
-                <tbody>{[...data.records].reverse().map(r=><tr key={r.day}><td>{r.day}<div className="muted">{r.kind} · {r.zone}</div></td>
+                <tbody>{[...data.records].reverse().map(r=><tr key={r.day}><td>{date(r.day)}<div className="muted">{r.kind} · {r.zone}</div></td>
                     <td>{time(r.checkIn,r.zone)}</td><td>{r.checkOut?time(r.checkOut,r.zone):"Open"}</td>
                     <td>{duration(r.breakMs)}</td><td>{duration(r.idleMs)}</td><td>{duration(r.netMs)}</td>
                     <td>{r.lateMs?duration(r.lateMs):"—"}</td><td>{r.earlyMs?duration(r.earlyMs):"—"}</td></tr>)}</tbody>
@@ -152,7 +144,7 @@ function AttendanceView({self}:{self:Person & {role:string}}) {
         {notice && <p role="status" className="panel p-3">{notice}</p>}
         {data && <>
             <section className="rounded-2xl bg-slate-950 text-white p-5 sm:p-7 flex items-center justify-between flex-wrap gap-5">
-                <div><div className="flex gap-2 items-center text-teal-300 text-sm"><Clock3 size={16}/>{active?.day??data.shift.day} · {active?.zone??data.settings.zone}</div>
+                <div><div className="flex gap-2 items-center text-teal-300 text-sm"><Clock3 size={16}/>{date(active?.day??data.shift.day)} · {active?.zone??data.settings.zone}</div>
                     <h2 className="text-3xl my-2">{active ? active.pause==="break"?"On break":active.pause==="idle"?"Idle pause":"Checked in":data.finished?"Checked out":"Not checked in"}</h2>
                     <p className="text-sm text-slate-300">{active ? "Started "+time(active.checkIn,active.zone)+" · "+duration(active.netMs)+" net" :
                         data.shift.kind==="Scheduled"?data.settings.start+" – "+data.settings.end+" · "+data.settings.grace+" min grace":data.shift.kind}</p>

@@ -1,3 +1,4 @@
+import { exact } from "../../utils/dateTime";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { KeyRound } from "lucide-react";
@@ -51,7 +52,7 @@ export default function Enrollment() {
                     </button>
                 ) : (
                     <div className="space-y-3">
-                        <p>Expires at {new Date(issued.expiresAt).toLocaleTimeString()}</p>
+                        <p>Expires at {exact(issued.expiresAt)}</p>
                         <input
                             aria-label="Enrollment token"
                             className="field w-full font-mono"

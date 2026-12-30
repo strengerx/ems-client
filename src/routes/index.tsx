@@ -12,8 +12,16 @@ const Devices = lazy(() => import("../pages/device/DevicesPage"));
 const Monitoring = lazy(() => import("../pages/monitoring/MonitoringPage"));
 const Attendance = lazy(() => import("../pages/attendance/AttendancePage"));
 const Connectivity = lazy(() => import("../pages/attendance/Connectivity"));
+const Alerts = lazy(() => import("../pages/Alerts"));
+const Workforce = lazy(() => import("../pages/workforce/Workforce"));
+const Productivity = lazy(() => import("../pages/reports/Productivity"));
+const Executive = lazy(() => import("../pages/reports/Executive"));
+const Profiles = lazy(() => import("../pages/reports/Profiles"));
 const Reports = lazy(() => import("../pages/reports/ReportsPage"));
 const History = lazy(() => import("../pages/activity/ActivitiesPage"));
+const Access = lazy(() => import("../pages/security/Access"));
+const Deployments = lazy(() => import("../pages/Deployments"));
+const Settings = lazy(() => import("../pages/Settings"));
 const Audit = lazy(() => import("../pages/security/AuditPage"));
 const Enrollment = lazy(() => import("../pages/enrollment/CreateTokenPage"));
 const Employees = lazy(() => import("../pages/employee/EmployeesPage"));
@@ -41,17 +49,25 @@ const router = createBrowserRouter([
                     </Suspense>
                 ),
                 children: [
+                    { path: "access", element: <Access /> },
                     { path: "monitoring", element: <Monitoring /> },
                     { path: "attendance", element: <Attendance /> },
                     { path: "connectivity/:id", element: <Connectivity /> },
                     { index: true, element: <Dashboard /> },
                     { path: "devices", element: <Devices /> },
                     { path: "live", element: <Navigate to="/devices?status=online" replace /> },
+                    { path: "alerts", element: <Alerts /> },
+                    { path: "workforce", element: <Workforce /> },
+                    { path: "productivity", element: <Productivity /> },
+                    { path: "executive", element: <Executive /> },
+                    { path: "analytics", element: <Profiles /> },
                     { path: "reports", element: <ReportAccess /> },
                     { path: "activities", element: <History /> },
                     {
                         element: <AdminOnly />,
                         children: [
+                            { path: "deployments", element: <Deployments /> },
+                            { path: "settings", element: <Settings /> },
                             { path: "audit", element: <Audit /> },
                             { path: "employees", element: <Employees /> },
                             { path: "employees/new", element: <Create /> },

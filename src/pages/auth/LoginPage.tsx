@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { Eye, EyeOff, ShieldCheck, Mail, Lock, Loader2, Server, Activity, Cpu } from "lucide-react";
+import { browserKey } from "../../utils/authHeader";
 import axios from "axios";
 
 import useAuthStore from "../../store/authStore";
@@ -9,6 +10,7 @@ import type { User } from "../../types/authuser";
 interface FormInputs {
     email: string;
     password: string;
+    code?: string;
 }
 
 interface ResponseData {
@@ -69,7 +71,7 @@ const LoginPage = () => {
 
             const response = await axios.post<ApiResponseForLogin>(
                 `${API_URL}/auth/login`,
-                formData
+                formData, {headers:{"x-ems-browser":browserKey()}}
             );
 
             const { employee: user, token } = response.data.data;
@@ -197,7 +199,7 @@ const LoginPage = () => {
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between">
                                     <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-                                        Vault Security Key
+                                        Password
                                     </label>
                                 </div>
                                 <div className="relative">
@@ -222,7 +224,11 @@ const LoginPage = () => {
                                 </div>
                             </div>
 
-                            {/* Error Inline Context Window */}
+                            <label className="block text-sm text-slate-300">Authenticator code (if enabled)
+                                <input name="code" autoComplete="one-time-code" maxLength={64} onChange={handleChange}
+                                    placeholder="6 digits or one-use recovery code" className="mt-2 w-full h-11 rounded-xl border border-slate-700 px-3 bg-slate-950 text-white"/>
+                                <span className="text-xs">A recovery code removes two-factor authentication. Enrol again after sign-in.</span>
+                            </label>
                             {remaining > 0 && (
                                 <p role="status" className="text-sm text-amber-300">
                                     Too many requests. Try again in {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}.

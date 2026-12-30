@@ -1,3 +1,5 @@
+import RecordTable from "../../components/RecordTable";
+import { auditTime } from "../../utils/dateTime";
 import { useState } from "react";
 import { useReport, type Page } from "../../services/operations";
 import { Title, Refresh, Status, Pager } from "../../components/Operations";
@@ -22,37 +24,13 @@ export default function AuditPage() {
             <Status query={report} />
             {report.data && (
                 <section className="panel">
-                    <div className="overflow-x-auto">
-                        <table className="grid-table">
-                            <thead>
-                                <tr>
-                                    <th>Local time</th>
-                                    <th>Action</th>
-                                    <th>Actor ID</th>
-                                    <th>Target ID</th>
-                                    <th>HTTP status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {report.data.data.map((event) => (
-                                    <tr key={event._id}>
-                                        <td>{new Date(event.at).toLocaleString()}</td>
-                                        <td>{event.action}</td>
-                                        <td className="font-mono text-xs">{event.actor}</td>
-                                        <td className="font-mono text-xs">{event.target ?? "—"}</td>
-                                        <td
-                                            className={
-                                                event.status >= 400 ? "text-amber-600" : "text-emerald-600"
-                                            }
-                                        >
-                                            {event.status}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                    {!report.data.total && <p className="record">No events recorded.</p>}
+                    <RecordTable key={page} rows={report.data.data} label="Security events" columns={[
+                        {label:"UTC timestamp",value:e=>auditTime(e.at),className:"font-mono"},
+                        {label:"Action",value:e=>e.action,facet:true},
+                        {label:"Actor ID",value:e=>e.actor,className:"font-mono text-xs"},
+                        {label:"Target ID",value:e=>e.target??"—",className:"font-mono text-xs"},
+                        {label:"HTTP status",value:e=>e.status,facet:true,cell:e=><span className={e.status>=400?"text-amber-700 dark:text-amber-300":"text-emerald-700 dark:text-emerald-300"}>{e.status}</span>},
+                    ]}/>
                     <Pager {...report.data} change={go} />
                 </section>
             )}

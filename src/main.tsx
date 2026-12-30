@@ -10,6 +10,8 @@ import { api } from "./services/operations";
 
 import { jwtDecode } from "jwt-decode";
 
+import { applyTheme } from "./utils/theme";
+applyTheme();
 const queryClient = new QueryClient();
 let expiryTimer: ReturnType<typeof setTimeout>;
 function scheduleExpiry(token: string | null) {

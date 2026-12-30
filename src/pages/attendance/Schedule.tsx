@@ -1,3 +1,4 @@
+import { organizationZone } from "../../utils/dateTime";
 import { useState } from "react";
 
 export type Settings = {
@@ -32,7 +33,7 @@ export default function Schedule({settings, defaults, owner, name, personal, bus
         }}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <label className="filter">Time zone<input className="field" name="zone" list="zones" defaultValue={value.zone} required /></label>
-                <datalist id="zones">{["UTC",...Intl.supportedValuesOf("timeZone")].map(z=><option key={z} value={z}/>)}</datalist>
+                <datalist id="zones">{Array.from(new Set([organizationZone,"UTC",...Intl.supportedValuesOf("timeZone")])).map(z=><option key={z} value={z}/>)}</datalist>
                 <label className="filter">Shift start<input className="field" type="time" name="start" defaultValue={value.start} required /></label>
                 <label className="filter">Shift end<input className="field" type="time" name="end" defaultValue={value.end} required /></label>
                 <label className="filter">Arrival grace (minutes)<input className="field" name="grace" type="number" min="0" max="120" defaultValue={value.grace} required /></label>
@@ -41,7 +42,7 @@ export default function Schedule({settings, defaults, owner, name, personal, bus
                 <input type="checkbox" name="days" value={i+1} defaultChecked={value.days.includes(i+1)}/> {day}</label>)}</div>
             <label className="filter">Holidays · YYYY-MM-DD, separated by commas
                 <textarea name="holidays" className="field" defaultValue={value.holidays.join(", ")} /></label>
-            <p className="muted">An earlier end time means an overnight shift. Personal schedules replace all defaults, including holidays. Saved changes apply to new check-ins.</p>
+            <p className="muted">An earlier end time means an overnight shift. Personal schedules replace assigned shifts. Organization holidays and approved leave still apply. Named default shifts take precedence over this fallback. Saved changes apply to new check-ins.</p>
             {problem && <p role="alert">{problem}</p>}
             <div className="flex gap-3 flex-wrap">
                 <button className="primary" disabled={busy}>Save schedule</button>

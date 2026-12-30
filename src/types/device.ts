@@ -6,6 +6,7 @@ export interface IDeviceClientResponse {
     employeeName?: string | null;
     observedMetrics?: { cpu?: number | null; memory?: number | null };
     storage?: { pending?: number; held?: number; paused: boolean; reason?: string | null;
+        unverifiedReceipt?: boolean; lastAcceptedUploadAt?: string;
         bulkEnabled: boolean; metricsUnavailable: boolean; oldestPendingAgeMs?: number } | null;
 
     // Device

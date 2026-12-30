@@ -27,6 +27,8 @@ export function useHeartbeatSync() {
         function reconcile() {
             if (!interrupted) return;
             interrupted = false;
+            void client.invalidateQueries({ queryKey: ["monitoring-status"] });
+            void client.invalidateQueries({ queryKey: ["operations","monitoring/operations/fleet"] });
             void client.invalidateQueries({ queryKey: ["operations", "devices"] });
             void client.invalidateQueries({ queryKey: ["operations", "devices/overview"] });
         }

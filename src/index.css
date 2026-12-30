@@ -1,13 +1,34 @@
 @import "tailwindcss";
-@import "@fontsource-variable/onest";
-@import "@fontsource-variable/bricolage-grotesque";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+    font-family: "Oswald";
+    src: url("/fonts/oswald/Oswald-Variable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sentient";
+    src: url("/fonts/sentient/Sentient-Variable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+}
 
 /* Tailwind Theme */
 @theme {
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+    --radius-2xl: 6px;
+
     /* Typography */
-    --font-sans: "Onest Variable", system-ui, sans-serif;
-    --font-display: "Bricolage Grotesque Variable", var(--font-sans);
-    --font-mono: Consolas, monospace;
+    --font-sans: "Sentient", Georgia, serif;
+    --font-display: "Oswald", "Arial Narrow", sans-serif;
+    --font-mono: var(--font-sans);
 
     /* Animations */
     --animate-fadeIn: fadeIn 0.2s ease-out forwards;
@@ -26,8 +47,12 @@
 }
 
 /* Custom utility */
-@utility font-display {
+/* Keep display weights and spacing consistent across page-specific utilities. */
+:is(h1, h2, h3, h4, h5, h6, header strong, .font-display) {
     font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.005em;
+    line-height: 1.22;
 }
 
 /* Base Styles */
@@ -38,12 +63,13 @@
     }
 
     body {
+        font-weight: 300;
         font-family: var(--font-sans);
         background-color: var(--color-slate-50);
         color: var(--color-slate-900);
         @apply dark:text-slate-100;
 
-        line-height: 1.5;
+        line-height: 1.55;
         text-rendering: optimizeLegibility;
         font-variant-numeric: tabular-nums;
 
@@ -61,19 +87,6 @@
     }
 
     /* Typography */
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        font-family: var(--font-display);
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        line-height: 1.15;
-    }
-
-    h1 span, h2 span, header strong, header strong span { font-family: var(--font-display); }
 
     p,
     label,
@@ -90,10 +103,11 @@
     samp,
     .font-mono {
         font-family: var(--font-mono);
+        font-weight: 300;
         font-variant-numeric: tabular-nums;
     }
 
-    table {
+    table, input, time, output {
         font-variant-numeric: tabular-nums;
     }
 
@@ -137,8 +151,7 @@
     }
 }
 @layer components {
-    .panel { @apply min-w-0 rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100; }
-    .panel h2 { @apply font-semibold tracking-tight; }
+    .panel { @apply min-w-0 rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_2px_5px_#132d4507] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100; }
     .muted { @apply text-sm text-slate-500 dark:text-slate-400; }
     .action { @apply text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300; }
     .record { @apply border-t border-slate-200 dark:border-slate-700 px-5 py-4 text-sm; }
@@ -152,3 +165,36 @@
     .grid-table td, .grid-table th { @apply border-t border-slate-200 dark:border-slate-700 px-5 py-4; }
     .grid-table td { @apply align-top; }
 }
+
+@layer components {
+    .rail { @apply w-60 shrink-0 flex-col text-slate-50 bg-[#112635] dark:bg-[#0a1625] border-r border-white/10; }
+    .rail-link { @apply flex gap-3 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 focus-visible:outline-teal-300; }
+    .rail-link svg { @apply text-slate-400; }
+    .rail-link.active { @apply bg-teal-200 text-slate-950; }
+    .rail-link.active svg { @apply text-teal-900; }
+    .muted, .grid-table th { @apply text-slate-600 dark:text-slate-300; }
+    .primary { @apply bg-teal-800 border-teal-800 hover:bg-teal-900 dark:bg-teal-300 dark:text-slate-950 dark:hover:bg-teal-200; }
+    .action { @apply text-teal-800 dark:text-teal-300; }
+    .field:focus, .control:hover { @apply border-teal-600 dark:border-teal-300; }
+    .grid-table tbody tr { @apply hover:bg-teal-50/60 dark:hover:bg-teal-900/30; }
+    [cmdk-item] { @apply flex items-center gap-3 rounded-lg p-3 cursor-pointer break-all; }
+    [cmdk-item][aria-selected=true] { @apply bg-teal-100 text-teal-950 dark:bg-teal-900 dark:text-teal-50; }
+    button:not(:disabled), summary { cursor:pointer; }
+    main:focus { outline:none; }
+    dialog::backdrop { background:rgb(4 15 29 / 56%); }
+    :focus-visible { @apply outline-teal-700 dark:outline-teal-300; }
+}
+.dark .notice { background:#24364b; color:white; }
+@media (max-width: 40rem) {
+    header .control { padding-inline: .55rem; }
+    header button { min-width: 2.25rem; min-height: 2.5rem; }
+    .grid-table :is(td,th) { padding: .75rem; }
+    .field { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count:1 !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+.fleet-stat[aria-pressed=true] { background:#113846; color:white; border-color:#15685f; }
+.fleet-stat[aria-pressed=true] svg { color:#7cead3; }
+.dark .fleet-stat[aria-pressed=true] { border-color:#5eead4; }

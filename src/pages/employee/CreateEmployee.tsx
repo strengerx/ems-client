@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import {
     User,
@@ -31,6 +32,7 @@ const CreateEmployee = () => {
     const [message, setMessage] = useState<{
         type: "success" | "error";
         text: string;
+        profileId?: string;
     } | null>(null);
 
     const { mutate, isPending } = useCreateEmployee();
@@ -57,10 +59,10 @@ const CreateEmployee = () => {
         mutate(
             formData,
             {
-                onSuccess: () => {
+                onSuccess: account => {
                     setMessage({
                         type: "success",
-                        text: "Employee created.",
+                        text: "Employee created.", profileId: account._id,
                     });
                     setFormData(initialFormState);
                 },
@@ -88,7 +90,7 @@ const CreateEmployee = () => {
                             Provision Identity
                         </h1>
                         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Set up corporate credentials, system resource boundaries, and dynamic role contexts for a new operative.
+                            Create the account, then assign a department, team, manager and working schedule.
                         </p>
                     </div>
 
@@ -154,7 +156,7 @@ const CreateEmployee = () => {
                                 ) : (
                                     <AlertCircle size={18} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                                 )}
-                                <div>{message.text}</div>
+                                <div>{message.text} {message.profileId && <Link className="action" to={"/workforce?profile="+message.profileId}>Complete onboarding: department, manager and shift</Link>}</div>
                             </div>
                         )}
 
@@ -209,12 +211,12 @@ const CreateEmployee = () => {
                                     <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                                     <input
                                         required
-                                        minLength={6}
+                                        minLength={12}
                                         disabled={isPending}
                                         value={formData.password}
                                         type={showPassword ? "text" : "password"}
                                         autoComplete="current-password"
-                                        placeholder="Minimum 6 characters"
+                                        placeholder="12+ characters, letter and non-letter"
                                         onChange={handleChange}
                                         name="password"
                                         className="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 pl-10 pr-10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 transition-colors disabled:opacity-50"

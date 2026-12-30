@@ -1,3 +1,4 @@
+import { browserKey } from "../utils/authHeader";
 import useAuthStore from "../store/authStore";
 import { io } from "socket.io-client";
 
@@ -43,7 +44,7 @@ export function connectSocket(token: string) {
     }
 
     currentToken = token;
-    socket.auth = { token };
+    socket.auth = { token, browser:browserKey() };
 
     // Reconnect if authentication changed
     if (socket.connected) {

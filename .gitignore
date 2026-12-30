@@ -40,3 +40,6 @@ coverage/
 *.dump
 .npmrc
 .tools/
+
+# Provision Fontshare webfonts separately; do not redistribute in Git.
+/public/fonts/sentient/*.woff2

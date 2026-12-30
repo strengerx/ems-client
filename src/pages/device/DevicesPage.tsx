@@ -1,3 +1,4 @@
+import RelativeTime from "../../components/RelativeTime";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useReport, type Page } from "../../services/operations";
@@ -31,6 +32,7 @@ function Queue({ device }: { device: Device }) {
             <strong className={s.paused || s.held || s.metricsUnavailable ? "text-amber-600" : ""}>
                 {label}
             </strong>
+            {s.unverifiedReceipt && <p className="text-amber-700 dark:text-amber-300">Batch not fully confirmed</p>}
             {s.reason && <span> · {s.reason}</span>}
             <p className="muted">
                 {s.pending ?? "—"} pending · {s.held ?? "—"} held
@@ -74,8 +76,8 @@ export default function DevicesPage() {
     }
     return (
         <div className="space-y-5">
-            <Title title="Devices" detail="Live presence and the last queue report from each agent.">
-                <Refresh query={report} />
+            <Title title="Devices" detail="Online means a recent heartbeat. Live app names also require consent, policy hours and an approved app.">
+                <Refresh query={{isFetching:report.isFetching || monitoring.fetching,refetch:()=>Promise.all([report.refetch(),monitoring.refresh()])}} />
                 {admin && (
                     <Link className="primary" to="/enrollment-tokens">
                         Enroll device
@@ -132,10 +134,14 @@ export default function DevicesPage() {
                     </button>
                 </div>
                 <Status query={report} />
+                {monitoring.unavailable && <p role="status" className="px-5 pb-3 text-amber-700 dark:text-amber-300">
+                    Live status unavailable. Metrics and queues are last known values. Retrying automatically.
+                </p>}
                 {report.data && (
                     <>
                         <p className="muted px-5 pb-4">
                             {report.data.total} devices · Select a device for activity history
+                            {monitoring.rows.size>0 && <> · Presence and activity checked every 5s · Offline after {Math.ceil([...monitoring.rows.values()][0].presence.timeoutMs/1000)}s without a heartbeat</>}
                         </p>
                         <div className="overflow-x-auto">
                             <table className="grid-table">
@@ -151,6 +157,14 @@ export default function DevicesPage() {
                                 <tbody>
                                     {report.data.data.map((snapshot) => {
                                         const d = live.get(snapshot._id) ?? snapshot;
+                                        const current=monitoring.rows.get(d._id);
+                                        const presence=current?.presence;
+                                        const newer=!!d.lastSeen && (!presence?.lastSeen || Date.parse(d.lastSeen)>Date.parse(presence.lastSeen));
+                                        const lastSeen=newer ? d.lastSeen : presence?.lastSeen ?? d.lastSeen;
+                                        const online=presence && d.isActive && (newer ? d.status==="online" : presence.online);
+                                        const label=!d.isActive || presence?.state==="Disabled" ? "Disabled" :
+                                            !presence ? monitoring.unavailable?"Unknown":"Checking" :
+                                            online ? "online" : "offline";
                                         const percent = (v?: number | null) =>
                                             v == null ? "—" : Math.round(v) + "%";
                                         return (
@@ -171,16 +185,16 @@ export default function DevicesPage() {
                                                 <td>
                                                     <strong
                                                         className={
-                                                            d.status === "online"
+                                                            label === "online"
                                                                 ? "text-emerald-600"
                                                                 : "text-slate-500"
                                                         }
                                                     >
-                                                        {!d.isActive ? "Disabled" : d.status}
+                                                        {label}
                                                     </strong>
                                                     <p className="muted">
-                                                        {d.lastSeen
-                                                            ? new Date(d.lastSeen).toLocaleString()
+                                                        {lastSeen
+                                                            ? <RelativeTime value={lastSeen}/>
                                                             : "Never seen"}
                                                     </p>
                                                 </td>
@@ -194,9 +208,10 @@ export default function DevicesPage() {
                                                             {d.employeeId ? "Reassign" : "Assign"}
                                                         </button>
                                                     )}
+                                                    {admin && <Link className="action block" to={"/workforce?device="+d._id}>Assignment history</Link>}
                                                     {admin && <CredentialActions device={d} />}
                                                 </td>
-                                                <td><MonitoringStatus snapshot={monitoring.get(d._id)}/></td>
+                                                <td><MonitoringStatus snapshot={label==="Disabled" || (newer && d.status==="offline") ? undefined : current}/></td>
                                                 <td className="whitespace-nowrap">
                                                     {percent(d.observedMetrics?.cpu)} /{" "}
                                                     {percent(d.observedMetrics?.memory)}

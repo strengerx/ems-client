@@ -1,7 +1,7 @@
+import RelativeTime from "../../components/RelativeTime";
 import { memo } from "react";
 
 import type { IDeviceClientResponse } from "../../types/device";
-import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import DeviceStatusBadge from "./DeviceStatusBadge";
 
 interface DeviceTableRowProps {
@@ -87,7 +87,7 @@ const DeviceTableRow = ({ device }: DeviceTableRowProps) => {
 
             {/* Last Seen */}
             <td className="px-6 py-4 text-xs text-slate-400 dark:text-slate-500 font-medium">
-                {device.lastSeen ? formatRelativeTime(device.lastSeen) : "Never"}
+                {device.lastSeen ? <RelativeTime value={device.lastSeen}/> : "Never"}
             </td>
         </tr>
     );

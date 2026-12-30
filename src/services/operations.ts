@@ -29,6 +29,6 @@ export function useReport<T>(path: string, params: Record<string, string | numbe
         },
         staleTime: 5_000,
         retry: 1,
-        refetchInterval: path === "reports" || path === "reports/people" ? false : 30_000,
+        refetchInterval: path === "reports" || path === "reports/people" ? false : path === "monitoring" || path === "monitoring/operations/fleet" ? 5_000 : 30_000,
     });
 }
